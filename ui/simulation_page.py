@@ -75,6 +75,9 @@ def render_simulation_page() -> None:
         if save:
             paths = save_pair(view)
             st.success(f"Прогон сохранён: {', '.join(path.name for path in paths)}")
+    view = st.session_state.get(VIEW_KEY)
+    if view is not None:
+        render_results(view)
 
 
 def render_saved_runs() -> None:

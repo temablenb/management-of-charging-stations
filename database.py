@@ -57,7 +57,7 @@ def init_schema():
                 is_custom INTEGER NOT NULL DEFAULT 0,
                 UNIQUE(brand, model)
             );
-            СREATE TABLE IF NOT EXISTS manual_load_adjustments (
+            CREATE TABLE IF NOT EXISTS manual_load_adjustments (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 station_id INTEGER NOT NULL,
                 timestamp TEXT NOT NULL,

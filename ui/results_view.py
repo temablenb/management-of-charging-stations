@@ -41,6 +41,8 @@ def show_headline(comparison: Comparison) -> None:
 def render_results(view: RunView) -> None:
     st.divider()
     st.subheader(f"Результаты: {view.scenario} · seed {view.seed} · {view.days} сут.")
+    if view.mas_sim is None:
+        st.caption("Прогон открыт из файла: журнал сообщений и состояние автомобилей недоступны.")
     show_headline(view.comparison)
     st.dataframe(styled_comparison(view.comparison), hide_index=True, use_container_width=True)
     tab_charts, tab_queues, tab_journal = st.tabs(
