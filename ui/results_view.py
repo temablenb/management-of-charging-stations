@@ -8,9 +8,10 @@ from ui.charts import queue_figure
 from ui.comparison_view import styled_comparison
 from ui.journal_view import filter_journal, journal_frame
 from mas.comparison import Comparison, format_value
+from mas.report import conclusions, report_rows
 from ui.run_view import RunView
 from ui.charts import (
-    price_figure, slice_days, soc_figure, station_load_figure, total_load_figure,
+    price_figure, slice_days, soc_figure, station_load_figure, total_load_figure, comparison_figure
 )
 
 MAX_JOURNAL_ROWS = 1000
@@ -45,10 +46,11 @@ def render_results(view: RunView) -> None:
     if view.mas_sim is None:
         st.caption("Прогон открыт из файла: журнал сообщений и состояние автомобилей недоступны.")
     show_headline(view.comparison)
-    st.dataframe(styled_comparison(view.comparison), hide_index=True, use_container_width=True)
-    tab_charts, tab_queues, tab_journal = st.tabs(
-        ["Графики", "Очереди и решения", "Журнал агентов"]
+    tab_compare, tab_charts, tab_queues, tab_journal = st.tabs(
+        ["Сравнение", "Графики", "Очереди и решения", "Журнал агентов"]
     )
+    with tab_compare:
+        render_comparison(view.comparison)
     with tab_charts:
         render_charts(view)
     with tab_queues:
@@ -126,3 +128,12 @@ def render_journal(view: RunView) -> None:
         }),
         hide_index=True, use_container_width=True,
     )
+
+
+def render_comparison(comparison: Comparison) -> None:
+    rows = report_rows(comparison)
+    st.dataframe(styled_comparison(comparison), hide_index=True, use_container_width=True)
+    st.plotly_chart(comparison_figure(rows), use_container_width=True)
+    st.markdown("**Выводы**")
+    for sentence in conclusions(rows):
+        st.markdown(f"- {sentence}")
