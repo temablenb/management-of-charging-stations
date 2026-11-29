@@ -4,6 +4,10 @@ import plotly.graph_objects as go
 
 from mas.clock import TICKS_PER_DAY
 from mas.metrics import TickRecord
+from mas.comparison import BETTER, EQUAL, NEUTRAL, WORSE
+from mas.report import ReportRow, format_pct
+
+VERDICT_COLORS = {BETTER: "#2a9d8f", WORSE: "#e76f51", EQUAL: "#adb5bd"}
 
 HOURS_PER_DAY = 24
 X_TITLE = "Время, ч от начала"
@@ -147,5 +151,29 @@ def queue_figure(records: list[TickRecord], station_id: str, title: str = "Оч�
     figure.update_layout(
         title=f"{title}: {station_id}", xaxis_title=X_TITLE,
         yaxis_title="Автомобилей", height=320, legend=dict(orientation="h"),
+    )
+    return figure
+
+
+def comparison_figure(
+    rows: list[ReportRow],
+    title: str = "Изменение показателей мультиагентной системы",
+) -> go.Figure:
+    """Столбцы изменения в процентах: зелёные лучше, красные хуже (нейтральные и с нулевой базой пропущены)."""
+    shown = [row for row in rows if row.delta_pct is not None and row.verdict != NEUTRAL]
+    shown.reverse()  # первая строка отчёта должна оказаться сверху
+    figure = go.Figure(go.Bar(
+        x=[row.delta_pct for row in shown],
+        y=[row.label for row in shown],
+        orientation="h",
+        marker_color=[VERDICT_COLORS[row.verdict] for row in shown],
+        text=[format_pct(row.delta_pct) for row in shown],
+        textposition="outside",
+    ))
+    figure.update_layout(
+        title=title,
+        xaxis_title="Изменение относительно базового сценария, %",
+        height=max(260, 34 * len(shown) + 120),
+        showlegend=False,
     )
     return figure
