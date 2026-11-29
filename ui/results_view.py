@@ -29,10 +29,11 @@ def show_headline(comparison: Comparison) -> None:
     for column, key in zip(st.columns(len(HEADLINE_KEYS)), HEADLINE_KEYS):
         row = rows[key]
         spec = row.spec
+        scale = 100.0 if spec.unit == "%" else 1.0
         column.metric(
             spec.label,
             format_value(spec, row.mas),
-            f"{row.delta:+.{spec.decimals}f} {spec.unit}",
+            f"{row.delta * scale:+.{spec.decimals}f} {spec.unit}",
             delta_color=_delta_color(spec),
             help=f"Базовый сценарий: {format_value(spec, row.baseline)}",
         )
