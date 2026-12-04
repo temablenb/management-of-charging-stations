@@ -3,8 +3,9 @@
 import streamlit as st
 
 SECTION_SIMULATION = "Симуляция"
+SECTION_REPORT = "Отчёт"
 SECTION_NETWORK = "Сеть ЭЗС"
-ADMIN_SECTIONS = (SECTION_SIMULATION, SECTION_NETWORK)
+ADMIN_SECTIONS = (SECTION_SIMULATION, SECTION_REPORT, SECTION_NETWORK)
 
 
 def choose_admin_section() -> str:
