@@ -145,6 +145,21 @@ python -m mas.cli scenarios/evening_peak.json --compare --save runs --json compa
 решения Grid Agent и журнал сообщений агентов с фильтрами. Прогоны сохраняются в папку `runs/`
 и открываются без повторного расчёта (без журнала сообщений).
 
+## Docker
+
+Дашборд: `docker compose up --build`, затем http://localhost:8501 (вход `admin / admin`).
+
+Симуляция в контейнере (результаты в папке `runs/`):
+
+    docker compose --profile cli run --rm simulation
+    docker compose --profile cli run --rm simulation \
+      python -m mas.report_cli scenarios/evening_peak.json --seeds 5 --html runs/report.html --csv runs/report.csv
+
+## Проверка и CI
+
+Тесты: `python -m pytest -q`. Те же тесты и сборка образа с запуском симуляции выполняются в GitHub Actions
+(`.github/workflows/tests.yml`). Локальный аналог второй части на Linux: `bash scripts/smoke_test.sh`.
+
 ## Тесты
 
 ```bash

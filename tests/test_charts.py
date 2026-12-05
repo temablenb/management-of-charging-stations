@@ -2,9 +2,41 @@ import pytest
 
 from mas.clock import TICKS_PER_DAY
 from mas.metrics import TickRecord
+from mas.comparison import BETTER, WORSE, METRICS, ComparisonRow
+from mas.report import report_rows
 from ui.charts import (
-    price_figure, soc_figure, station_load_figure, tick_hours, total_load_figure, slice_days, queue_figure
+    price_figure, soc_figure, station_load_figure, tick_hours, total_load_figure, slice_days, queue_figure, VERDICT_COLORS, comparison_figure
 )
+
+SPEC = {spec.key: spec for spec in METRICS}
+
+
+class FakeSource:
+    def __init__(self, *rows):
+        self._rows = list(rows)
+
+    def rows(self):
+        return self._rows
+
+
+def rows_of(*triples):
+    return report_rows(FakeSource(*(ComparisonRow(SPEC[key], b, m) for key, b, m in triples)))
+
+
+def test_comparison_skips_neutral_and_zero_baseline():
+    rows = rows_of(("overload_ticks", 10, 0), ("revenue_rub", 100, 120), ("overload_kwh", 0, 5))
+    assert len(comparison_figure(rows).data[0].y) == 1
+
+
+def test_comparison_colors_follow_verdict():
+    rows = rows_of(("overload_ticks", 10, 0), ("margin_rub", 10, 5))
+    bar = comparison_figure(rows).data[0]
+    assert list(bar.y) == ["Маржа оператора (выручка минус затраты)", "Тактов с превышением лимита"]
+    assert list(bar.marker.color) == [VERDICT_COLORS[WORSE], VERDICT_COLORS[BETTER]]
+
+
+def test_comparison_of_no_rows_is_empty():
+    assert len(comparison_figure([]).data[0].x) == 0
 
 
 def make_records(count=TICKS_PER_DAY * 2, soc=None):
