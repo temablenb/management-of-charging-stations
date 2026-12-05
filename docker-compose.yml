@@ -5,6 +5,7 @@ services:
       - "8501:8501"
     volumes:
       - .data:/app/data
+      - ./runs:/app/runs
     environment:
       DB_PATH: ${DB_PATH:-/app/data/ev_charging_opt.db}
     restart: unless-stopped
